@@ -48,6 +48,7 @@ linters:
           json: pascal
     gosec:
       excludes:
+        - G122 # mocktail walks the user's own module, so a symlink race is not a threat.
         - G304
         - G306
 
@@ -66,6 +67,7 @@ linters:
     - wrapcheck
     - exhaustive
     - exhaustruct
+    - exhaustruct_v5
     - testpackage
     - tparallel
     - paralleltest
@@ -96,7 +98,8 @@ formatters:
 
   settings:
     gofumpt:
-      extra-rules: true
+      extra:
+        group-params: true
 
 output:
   show-stats: true

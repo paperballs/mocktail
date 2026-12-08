@@ -120,12 +120,10 @@ func walk(root, moduleName string) (map[string]PackageDesc, error) {
 				continue
 			}
 
-			i := strings.Index(line, commentTagPattern)
-			if i <= -1 {
+			_, interfaceName, found := strings.Cut(line, commentTagPattern)
+			if !found {
 				continue
 			}
-
-			interfaceName := line[i+len(commentTagPattern):]
 
 			var importPath string
 			if index := strings.LastIndex(interfaceName, "."); index > 0 {

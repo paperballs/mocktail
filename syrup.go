@@ -111,8 +111,7 @@ func (s Syrup) Call(writer io.Writer, methods []*types.Func) error {
 	if s.TypeParams != nil && s.TypeParams.Len() > 0 {
 		var params []string
 		var names []string
-		for i := range s.TypeParams.Len() {
-			tp := s.TypeParams.At(i)
+		for tp := range s.TypeParams.TypeParams() {
 			params = append(params, tp.Obj().Name()+" "+tp.Constraint().String())
 			names = append(names, tp.Obj().Name())
 		}
@@ -284,8 +283,7 @@ func (s Syrup) WriteMockBase(writer io.Writer, interfaceDesc InterfaceDesc, expo
 	if interfaceDesc.TypeParams != nil && interfaceDesc.TypeParams.Len() > 0 {
 		var params []string
 		var names []string
-		for i := range interfaceDesc.TypeParams.Len() {
-			tp := interfaceDesc.TypeParams.At(i)
+		for tp := range interfaceDesc.TypeParams.TypeParams() {
 			params = append(params, tp.Obj().Name()+" "+tp.Constraint().String())
 			names = append(names, tp.Obj().Name())
 		}
@@ -309,8 +307,7 @@ func (s Syrup) getTypeParamsUse() string {
 	}
 
 	var names []string
-	for i := range s.TypeParams.Len() {
-		tp := s.TypeParams.At(i)
+	for tp := range s.TypeParams.TypeParams() {
 		names = append(names, tp.Obj().Name())
 	}
 	return "[" + strings.Join(names, ", ") + "]"
@@ -407,34 +404,36 @@ func (s Syrup) getChanTypeName(t *types.Chan) string {
 }
 
 func (s Syrup) createFuncSignature(params, results *types.Tuple) string {
-	fnSign := "func("
+	var fnSign strings.Builder
+
+	fnSign.WriteString("func(")
 	for i := range params.Len() {
 		param := params.At(i)
 		if param.Type().String() == contextType {
 			continue
 		}
 
-		fnSign += s.getTypeName(param.Type(), i == params.Len()-1)
+		fnSign.WriteString(s.getTypeName(param.Type(), i == params.Len()-1))
 
 		if i+1 < params.Len() {
-			fnSign += ", "
+			fnSign.WriteString(", ")
 		}
 	}
-	fnSign += ") "
+	fnSign.WriteString(") ")
 
 	if results != nil {
-		fnSign += "("
+		fnSign.WriteString("(")
 		for i := range results.Len() {
 			rType := results.At(i).Type()
-			fnSign += s.getTypeName(rType, false)
+			fnSign.WriteString(s.getTypeName(rType, false))
 			if i+1 < results.Len() {
-				fnSign += ", "
+				fnSign.WriteString(", ")
 			}
 		}
-		fnSign += ")"
+		fnSign.WriteString(")")
 	}
 
-	return fnSign
+	return fnSign.String()
 }
 
 func quickGoImports(descPkg PackageDesc) []string {
@@ -473,14 +472,14 @@ func quickGoImports(descPkg PackageDesc) []string {
 
 func getParamName(tVar *types.Var, i int) string {
 	if tVar.Name() == "" {
-		return fmt.Sprintf("%sParam", string(rune('a'+i)))
+		return fmt.Sprintf("%sParam", string(rune('a'+i))) //nolint:gosec // i is a parameter index, far below the rune range.
 	}
 	return tVar.Name()
 }
 
 func getResultName(tVar *types.Var, i int) string {
 	if tVar.Name() == "" {
-		return fmt.Sprintf("_r%s%d", string(rune('a'+i)), i)
+		return fmt.Sprintf("_r%s%d", string(rune('a'+i)), i) //nolint:gosec // i is a result index, far below the rune range.
 	}
 	return tVar.Name()
 }

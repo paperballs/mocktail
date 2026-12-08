@@ -100,6 +100,7 @@ formatters:
     gofumpt:
       extra:
         group-params: true
+        clothe-returns: true
 
 output:
   show-stats: true

@@ -105,7 +105,7 @@ func processSingleFile(sourceFile, root, moduleName string) (map[string]PackageD
 	}
 
 	// Check if file exists
-	_, err := os.Stat(sourceFile)
+	_, err := os.Stat(sourceFile) //nolint:gosec // The path comes from the user's own -source flag.
 	if os.IsNotExist(err) {
 		return nil, fmt.Errorf("source file does not exist: %s", sourceFile)
 	}
@@ -158,8 +158,7 @@ func processSingleFile(sourceFile, root, moduleName string) (map[string]PackageD
 				interfaceDesc := InterfaceDesc{Name: name}
 
 				// Get all methods from the interface
-				for i := range interfaceType.NumMethods() {
-					method := interfaceType.Method(i)
+				for method := range interfaceType.Methods() {
 					interfaceDesc.Methods = append(interfaceDesc.Methods, method)
 
 					// Collect imports needed for this method

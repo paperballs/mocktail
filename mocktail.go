@@ -116,7 +116,7 @@ func processSingleFile(sourceFile, root, moduleName string) (map[string]PackageD
 	// Load the package
 	pkgs, err := packages.Load(
 		&packages.Config{
-			Mode: packages.NeedTypes | packages.NeedSyntax | packages.NeedTypesInfo | packages.NeedFiles,
+			Mode: packages.NeedTypes | packages.NeedSyntax | packages.NeedTypesInfo | packages.NeedFiles | packages.NeedImports | packages.NeedDeps,
 			Dir:  fileDir,
 		},
 		".",

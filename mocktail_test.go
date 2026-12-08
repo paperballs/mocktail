@@ -296,8 +296,11 @@ func TestProcessSingleFile_InvalidPackage(t *testing.T) {
 		t.Skip(runtime.GOOS)
 	}
 
-	// Create a temporary file with invalid Go code
-	tmpFile, err := os.CreateTemp(t.TempDir(), "invalid_*.go")
+	// Create a temporary module with a file that has no interfaces.
+	tmpDir := t.TempDir()
+	require.NoError(t, os.WriteFile(filepath.Join(tmpDir, "go.mod"), []byte("module invalid\n\ngo 1.24\n"), 0o600))
+
+	tmpFile, err := os.CreateTemp(tmpDir, "invalid_*.go")
 	require.NoError(t, err)
 	t.Cleanup(func() {
 		_ = os.Remove(tmpFile.Name())

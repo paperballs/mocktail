@@ -107,7 +107,7 @@ func processSingleFile(sourceFile, root, moduleName, interfaceFilter string) (ma
 	}
 
 	// Check if file exists
-	_, err := os.Stat(sourceFile)
+	_, err := os.Stat(sourceFile) //nolint:gosec // The path comes from the user's own -source flag.
 	if os.IsNotExist(err) {
 		return nil, fmt.Errorf("source file does not exist: %s", sourceFile)
 	}
@@ -145,7 +145,7 @@ func parseInterfaceFilter(interfaceFilter string) map[string]struct{} {
 	}
 
 	targetInterfaces := make(map[string]struct{})
-	for _, name := range strings.Split(interfaceFilter, ",") {
+	for name := range strings.SplitSeq(interfaceFilter, ",") {
 		name = strings.TrimSpace(name)
 		if name != "" {
 			targetInterfaces[name] = struct{}{}
@@ -243,8 +243,7 @@ func processInterfaceType(name string, obj types.Object) *InterfaceDesc {
 	interfaceDesc := InterfaceDesc{Name: name}
 
 	// Get all methods from the interface
-	for i := range interfaceType.NumMethods() {
-		method := interfaceType.Method(i)
+	for method := range interfaceType.Methods() {
 		interfaceDesc.Methods = append(interfaceDesc.Methods, method)
 	}
 

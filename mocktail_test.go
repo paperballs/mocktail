@@ -12,7 +12,13 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-const goosWindows = "windows"
+const (
+	goosWindows = "windows"
+
+	sourceFileA    = "testdata/source/a/interfaces.go"
+	sourceFileADot = "./" + sourceFileA
+	piniaColada    = "PiniaColada"
+)
 
 func TestMocktail(t *testing.T) {
 	const testRoot = "./testdata/src"
@@ -223,7 +229,7 @@ func TestProcessSingleFile(t *testing.T) {
 	}{
 		{
 			name:            "valid_basic_file_all_interfaces",
-			sourceFile:      "testdata/source/a/interfaces.go",
+			sourceFile:      sourceFileA,
 			interfaceFilter: "",
 			expectedErr:     false,
 			expectedIntf:    2, // PiniaColada, shirleyTemple
@@ -231,15 +237,15 @@ func TestProcessSingleFile(t *testing.T) {
 		},
 		{
 			name:            "valid_basic_file_single_interface",
-			sourceFile:      "testdata/source/a/interfaces.go",
-			interfaceFilter: "PiniaColada",
+			sourceFile:      sourceFileA,
+			interfaceFilter: piniaColada,
 			expectedErr:     false,
 			expectedIntf:    1, // PiniaColada only
 			expectedModels:  1,
 		},
 		{
 			name:            "valid_basic_file_multiple_interfaces",
-			sourceFile:      "testdata/source/a/interfaces.go",
+			sourceFile:      sourceFileA,
 			interfaceFilter: "PiniaColada,shirleyTemple",
 			expectedErr:     false,
 			expectedIntf:    2, // Both interfaces
@@ -256,7 +262,7 @@ func TestProcessSingleFile(t *testing.T) {
 		{
 			name:            "valid_exported_file_specific_interface",
 			sourceFile:      "testdata/source/b/interfaces.go",
-			interfaceFilter: "PiniaColada",
+			interfaceFilter: piniaColada,
 			expectedErr:     false,
 			expectedIntf:    1, // PiniaColada
 			expectedModels:  1,
@@ -270,7 +276,7 @@ func TestProcessSingleFile(t *testing.T) {
 		},
 		{
 			name:            "relative_path",
-			sourceFile:      "./testdata/source/a/interfaces.go",
+			sourceFile:      sourceFileADot,
 			interfaceFilter: "",
 			expectedErr:     false,
 			expectedIntf:    2, // PiniaColada, shirleyTemple
@@ -278,14 +284,14 @@ func TestProcessSingleFile(t *testing.T) {
 		},
 		{
 			name:            "nonexistent_interface",
-			sourceFile:      "testdata/source/a/interfaces.go",
+			sourceFile:      sourceFileA,
 			interfaceFilter: "NonExistentInterface",
 			expectedIntf:    0, // No interfaces found
 			expectedModels:  0,
 		},
 		{
 			name:            "partial_nonexistent_interface",
-			sourceFile:      "testdata/source/a/interfaces.go",
+			sourceFile:      sourceFileA,
 			interfaceFilter: "PiniaColada,NonExistentInterface",
 			expectedIntf:    1, // PiniaColada only
 			expectedModels:  1,
@@ -378,7 +384,7 @@ func TestProcessSingleFile_AbsolutePath(t *testing.T) {
 	}
 
 	// Test with absolute path
-	absPath, err := filepath.Abs("testdata/source/a/interfaces.go")
+	absPath, err := filepath.Abs(sourceFileA)
 	require.NoError(t, err)
 
 	// Get module info from the test directory
@@ -413,23 +419,23 @@ func TestMocktail_interface_flag(t *testing.T) {
 	}{
 		{
 			name:            "single_interface",
-			sourceFile:      "./testdata/source/a/interfaces.go",
-			interfaceFilter: "PiniaColada",
+			sourceFile:      sourceFileADot,
+			interfaceFilter: piniaColada,
 			expectedOutput:  outputMockFile,
 			extraArgs:       nil,
 			checkContent:    true,
 		},
 		{
 			name:            "single_interface_exported",
-			sourceFile:      "./testdata/source/a/interfaces.go",
-			interfaceFilter: "PiniaColada",
+			sourceFile:      sourceFileADot,
+			interfaceFilter: piniaColada,
 			expectedOutput:  outputExportedMockFile,
 			extraArgs:       []string{"-e"},
 			checkContent:    true,
 		},
 		{
 			name:            "multiple_interfaces",
-			sourceFile:      "./testdata/source/a/interfaces.go",
+			sourceFile:      sourceFileADot,
 			interfaceFilter: "PiniaColada,shirleyTemple",
 			expectedOutput:  outputMockFile,
 			extraArgs:       nil,
@@ -437,7 +443,7 @@ func TestMocktail_interface_flag(t *testing.T) {
 		},
 		{
 			name:            "all_interfaces_no_filter",
-			sourceFile:      "./testdata/source/a/interfaces.go",
+			sourceFile:      sourceFileADot,
 			interfaceFilter: "",
 			expectedOutput:  outputMockFile,
 			extraArgs:       nil,
@@ -491,7 +497,7 @@ func TestMocktail_interface_flag(t *testing.T) {
 				assert.Contains(t, contentStr, "OnCoconut", "Generated file should contain OnCoconut method")
 
 				// If filtering for single interface, should not contain the other interface
-				if tc.interfaceFilter == "PiniaColada" {
+				if tc.interfaceFilter == piniaColada {
 					assert.NotContains(t, contentStr, "shirleyTempleMock", "Should not contain shirleyTemple mock when filtering for PiniaColada only")
 				}
 

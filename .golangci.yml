@@ -79,6 +79,7 @@ linters:
     - ireturn
     - errchkjson
     - contextcheck
+    - gomodguard
 
   exclusions:
     warn-unused: true
